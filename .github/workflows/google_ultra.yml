@@ -1,0 +1,43 @@
+name: Gerar Conta Google AI Ultra
+
+on:
+  schedule:
+    # Executa todo dia às 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Permite executar manualmente
+
+jobs:
+  generate-account:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install requests stripe json5
+
+      - name: Generate Account
+        id: gen
+        env:
+          # Se quiser usar um token de API de algum serviço de email temporário, coloque aqui.
+          # Por padrão, vamos usar um método mais simples de verificação.
+          STRIPE_KEY: "pk_test_TYooMQauvdEDqy4PkIXsH8u4"
+        run: |
+          python generate_google_ultra.py > result.txt
+          
+      - name: Display Result
+        run: |
+          cat result.txt
+      
+      - name: Save to Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: google-account
+          path: result.txt
